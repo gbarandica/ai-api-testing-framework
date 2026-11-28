@@ -1,0 +1,8 @@
+{
+  "API-PST-001": {
+    "method": "GET",
+    "path": "/posts/1",
+    "resource_id": 1,
+    "expected_status": 200
+  }
+}

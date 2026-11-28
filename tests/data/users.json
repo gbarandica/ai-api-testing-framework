@@ -1,0 +1,14 @@
+{
+  "API-USR-001": {
+    "method": "GET",
+    "path": "/users/1",
+    "resource_id": 1,
+    "expected_status": 200
+  },
+  "API-USR-002": {
+    "method": "GET",
+    "path": "/users/999",
+    "resource_id": 999,
+    "expected_status": 404
+  }
+}
