@@ -147,3 +147,76 @@ Fuentes consultadas en la actividad 5.1 el **27 de noviembre de 2026** (America/
 | [Ejecutor de hooks de Codex](https://github.com/openai/codex/blob/main/codex-rs/hooks/src/engine/command_runner.rs) | Shell, entrada, captura de salida y códigos. La rama pública consultada no acredita el comportamiento de la compilación instalada. |
 | [Documentación de compileall](https://docs.python.org/3.14/library/compileall.html) y [fuente de CPython 3.14.8](https://raw.githubusercontent.com/python/cpython/v3.14.8/Lib/compileall.py) | Generación de bytecode, recorrido y tratamiento de directorios ausentes. |
 | [Función compile()](https://docs.python.org/3.14/builtins/functions.html#compile) | Compilación de código fuente en memoria y diagnóstico de errores. |
+
+## 14. Adenda de fase 9.5 · Estado tras el cierre de fase 8
+
+Esta adenda registra lo observado desde la construcción de fase 6 hasta el cierre de fase 8 y su consolidación documental en fase 9. Las secciones 1 a 13 conservan las decisiones y el estado de la investigación al cierre de fase 5. Las aprobaciones históricas se atribuyen al coordinador. Los resultados y riesgos se detallan en el [catálogo de evidencias](../docs/evidence.md) y la [auditoría de calidad](../docs/quality-audit.md).
+
+### 14.1 Capacidades adaptadas en uso
+
+| Capacidad | Aplicación observada y alcance |
+|---|---|
+| Instrucciones y contexto | [AGENTS.md](../AGENTS.md) y los documentos de contexto guiaron la definición del alcance, los contratos, la arquitectura y la aprobación por actividad. |
+| Skills | Se seleccionaron explícitamente `api-requirements-analyzer`, `api-test-designer` y `pytest-framework-builder` para especificar, diseñar e implementar. La activación nativa independiente quedó sin acreditar. |
+| Perfiles y agentes | Las instrucciones de los perfiles `qa-architect`, `api-test-engineer` y `qa-reviewer` se incorporaron a encargos de subagentes reales mediante delegación adaptada. Arquitectura y revisión trabajaron con encargos de solo lectura, e implementación con rutas autorizadas. La selección nativa del TOML, sus `features` y el aislamiento técnico por agente siguen sin verificarse. |
+| Workflows | [analyze-api](../workflows/analyze-api.md) condujo la especificación y la matriz. [generate-tests](../workflows/generate-tests.md) partió de la matriz aprobada y condujo implementación, comprobaciones autorizadas y revisión independiente. |
+| Hooks y validación | El piloto produjo evidencia parcial de configuración y confianza. La comprobación de sintaxis se conserva como invocación manual. |
+| MCP y permisos | MCP quedó fuera del runtime del laboratorio. El inventario efectivo de servidores y el valor exacto de `approval_policy` siguen sin confirmarse. |
+
+En fase 6 el ecosistema apoyó las matrices y contratos, la construcción de la suite inicial y la revisión de sus controles técnicos. En fase 8 se aplicó al reto de `RF-04`: análisis y matriz, aprobación humana, implementación parametrizada de `API-PST-002` en dos rutas y revisión del reto y su regresión. El detalle de aprobación de las matrices y de las corridas simuladas y externas queda en el [catálogo de evidencias](../docs/evidence.md).
+
+### 14.2 Piloto de Hooks y validador manual
+
+En 7.4 la TUI del CLI reconoció `.codex/hooks.json` con el evento `PostToolUse`, matcher `^apply_patch$` y un comando síncrono con timeout de 10 segundos. El coordinador concedió confianza individual a la entrada. Las ediciones sintéticas en VS Code y en el intento desde CLI carecieron de disparo automático acreditado y no entregaron el marcador `hook-contract-probe-741` a las sesiones. El resultado conserva evidencia parcial y no establece una incompatibilidad.
+
+El coordinador confirmó la deshabilitación individual en la TUI. La configuración y los archivos temporales del piloto se retiraron. La interfaz observada ofrecía habilitar y deshabilitar. La confianza individual quedó sin revocar. `PROBE-748` se aprobó con la salvedad de que el manifiesto histórico completo no estaba disponible. `7.4.C.2` quedó sin ejecutar.
+
+El [validador manual de sintaxis](../.codex/check_python_syntax.py) recibe por stdin un objeto JSON con `paths`, una lista de rutas candidatas. Selecciona archivos Python regulares dentro de `framework/` o `tests/`, comprueba la ruta resuelta, deduplica y compila en memoria sin importar los módulos ni generar bytecode. Devuelve JSON con estado, conteos y diagnósticos acotados.
+
+| Resultado | Estado y código |
+|---|---|
+| Candidatos compilados sin error | `ok`, `0`. |
+| Sin candidatos aplicables | `not_applicable`, `0`. El estado y el conteo distinguen esta salida de una compilación satisfactoria. |
+| Errores de inspección, lectura o sintaxis | `errors`, `1`. |
+| Entrada incompleta o inválida | `incomplete_input` o `invalid_input`, `2`. |
+
+En `IMP-805` se invocó manualmente con la suite de publicaciones. Compiló un archivo, devolvió `ok` y código `0`, con cero errores. Este mecanismo mitiga `R-002`. Su alcance es la sintaxis de los candidatos explícitos. La importación, las fixtures y el comportamiento HTTP se verifican por separado.
+
+### 14.3 Limitaciones y riesgos vigentes
+
+| ID | Estado actualizado |
+|---|---|
+| LIM-001 | Abierta. Descubrimiento y selección explícita de Skills observados. Activación nativa independiente sin acreditar. |
+| LIM-002 | Abierta. Perfiles TOML y delegación adaptada observados. Selección nativa y aplicación efectiva de `features` sin acreditar. |
+| LIM-003 | Parcial aceptada. Reconocimiento y confianza en CLI observados. Disparo automático sin acreditar y piloto deshabilitado y retirado. |
+| LIM-004 | Abierta. Interfaz MCP identificada. Inventario efectivo sin confirmar. |
+| LIM-005 | Abierta. Sandbox y revisión automática observados. Valor exacto de `approval_policy` sin confirmar. |
+| R-001 | Abierto. Los límites de cada encargo son declarativos. El aislamiento técnico por agente y sus permisos efectivos siguen sin verificarse. |
+| R-002 | Mitigado. El validador manual separa ausencia de candidatos, compilación satisfactoria y errores. |
+
+### 14.4 Reconciliación de revisiones y mejoras
+
+| ID | Estado al cierre de esta adenda |
+|---|---|
+| REV-001 | Tratado. Los contratos se definieron y aprobaron en 6.2. Las decisiones CT se consolidaron en el catálogo de evidencias. |
+| REV-002 | Conforme en el alcance observado. Las corridas conservadas están separadas y asociadas a IDs de escenario. |
+| REV-003 | Conforme en el alcance observado. Hay evidencia de ejecución independiente, reporting y sanitización focalizada. Se conserva el residual de excepciones y canales de terceros. |
+| OM-001 | Aplicada en fase 6. Las convenciones de código se conservaron en la construcción del framework. |
+| OM-002 | Aplicada al diseño. La priorización se incorporó a las matrices aprobadas. |
+| OM-003 | Tratada en 6.2 con los contratos aprobados. |
+| OM-004 | Mejora futura. Estandarizar el formato de salida del análisis de requisitos. |
+| OM-005 | Mejora futura. Definir una escala común de prioridad y riesgo. |
+| OM-006 | Aplicada en fase 6. Se realizaron los controles técnicos autorizados del framework. |
+| OM-007 | Mejora futura. Registrar decisiones arquitectónicas mediante ADR. |
+| OM-008 | Aplicada en fase 7. Se registraron hallazgos, correcciones y revalidación. |
+| OM-009 | Mejora futura. Versionar las matrices y registrar fecha y procedencia de su aprobación. |
+| OM-010 | Aplicada en las auditorías. Se distinguieron comprobaciones aprobadas, parciales, no ejecutadas y no verificables con sus límites. |
+| OM-011 | Mejora futura. Fijar versiones o commits en referencias a código fuente externo. |
+| OM-012 | Tratada en 9.3 y 9.4. Se consolidaron evidencias y dictámenes con fuentes disponibles. Las matrices originales completas y el manifiesto histórico faltante conservan sus salvedades. |
+| H-003 | Cerrado. Se conserva la corrección documental aprobada al cierre de fase 5. |
+
+### 14.5 Aprobaciones, seguridad y ejecución independiente
+
+La aprobación de una matriz, la autorización para implementar y la autorización para ejecutar, publicar o escribir en rutas protegidas se registraron por separado. Los encargos de revisión mantuvieron su alcance de solo lectura. Se conservaron el sandbox y los límites de aprobación, la verificación TLS y la exclusión de configuraciones locales y evidencias generadas del control de versiones. El alcance de sanitización y los riesgos residuales se conservan en la [auditoría de calidad](../docs/quality-audit.md).
+
+Pytest, HTTPX y Allure funcionan desde una terminal estándar con sus dependencias y la configuración documentada. El runtime del laboratorio es independiente de Codex, Skills, agentes, Hooks y MCP. El [README](../README.md) reúne el procedimiento operativo.
