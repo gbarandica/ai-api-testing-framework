@@ -16,7 +16,7 @@ _DEFAULT_TIMEOUT = "10"
 _DEFAULT_TLS_TRUST = "certifi"
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, init=False)
 class Settings:
     """Configuración validada para el cliente de la API."""
 
@@ -24,12 +24,19 @@ class Settings:
     timeout: float
     tls_trust: Literal["certifi", "system"] = _DEFAULT_TLS_TRUST
 
-    def __post_init__(self) -> None:
-        _validate_tls_trust(self.tls_trust)
+    def __init__(
+        self,
+        base_url: str | None,
+        timeout: str | int | float | None,
+        tls_trust: str | None = _DEFAULT_TLS_TRUST,
+    ) -> None:
+        object.__setattr__(self, "base_url", _validate_base_url(base_url))
+        object.__setattr__(self, "timeout", _validate_timeout(timeout))
+        object.__setattr__(self, "tls_trust", _validate_tls_trust(tls_trust))
 
 
 def load_settings(*, env_path: str | Path | None = None) -> Settings:
-    """Resuelve y valida la configuración por orden de precedencia."""
+    """Resuelve la configuración por orden de precedencia."""
     file_values = {}
     if any(
         name not in environ
@@ -46,11 +53,7 @@ def load_settings(*, env_path: str | Path | None = None) -> Settings:
     tls_trust = environ.get(
         "API_TLS_TRUST", file_values.get("API_TLS_TRUST", _DEFAULT_TLS_TRUST)
     )
-    return Settings(
-        base_url=_validate_base_url(base_url),
-        timeout=_validate_timeout(timeout),
-        tls_trust=_validate_tls_trust(tls_trust),
-    )
+    return Settings(base_url=base_url, timeout=timeout, tls_trust=tls_trust)
 
 
 def _read_env_file(env_path: str | Path | None) -> dict[str, str | None]:
@@ -71,6 +74,8 @@ def _read_env_file(env_path: str | Path | None) -> dict[str, str | None]:
 
 
 def _validate_base_url(value: str | None) -> str:
+    if value is not None and not isinstance(value, str):
+        raise ValueError("API_BASE_URL debe ser una URL válida.")
     if value is None or not value.strip():
         raise ValueError("API_BASE_URL requiere un valor no vacío.")
     if any(
@@ -112,21 +117,25 @@ def _validate_base_url(value: str | None) -> str:
     return value
 
 
-def _validate_timeout(value: str | None) -> float:
-    if value is None or not value.strip():
+def _validate_timeout(value: str | int | float | None) -> float:
+    if value is None or (isinstance(value, str) and not value.strip()):
         raise ValueError("API_TIMEOUT requiere un valor no vacío.")
+    if isinstance(value, bool) or not isinstance(value, (str, int, float)):
+        raise ValueError("API_TIMEOUT debe ser numérico (en segundos).")
     try:
         timeout = float(value)
     except ValueError:
         raise ValueError(
             "API_TIMEOUT debe ser numérico (en segundos)."
         ) from None
+    except OverflowError:
+        raise ValueError("API_TIMEOUT debe ser finito y mayor que cero.") from None
     if not isfinite(timeout) or timeout <= 0:
         raise ValueError("API_TIMEOUT debe ser finito y mayor que cero.")
     return timeout
 
 
 def _validate_tls_trust(value: str | None) -> Literal["certifi", "system"]:
-    if value == "certifi" or value == "system":
+    if isinstance(value, str) and (value == "certifi" or value == "system"):
         return value
     raise ValueError("API_TLS_TRUST debe ser certifi o system.")

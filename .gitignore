@@ -4,6 +4,12 @@
 .env.*
 !.env.example
 
+# Private keys and local credential containers
+*.key
+*.private.pem
+*.p12
+*.pfx
+
 # Artefactos de Python y Pytest
 __pycache__/
 *.py[cod]
