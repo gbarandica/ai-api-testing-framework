@@ -16,7 +16,10 @@ from framework.models.post import Post
 
 @pytest.mark.parametrize(
     "scenario_data",
-    [pytest.param(("posts", "API-PST-001"), id="API-PST-001")],
+    [
+        pytest.param(("posts", "API-PST-001"), id="API-PST-001"),
+        pytest.param(("posts", "API-PST-002"), id="API-PST-002"),
+    ],
     indirect=True,
 )
 def test_get_existing_post(

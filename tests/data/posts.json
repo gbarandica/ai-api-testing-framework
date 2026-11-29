@@ -4,5 +4,11 @@
     "path": "/posts/1",
     "resource_id": 1,
     "expected_status": 200
+  },
+  "API-PST-002": {
+    "method": "GET",
+    "path": "/posts/2",
+    "resource_id": 2,
+    "expected_status": 200
   }
 }
